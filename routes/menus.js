@@ -15,10 +15,16 @@ router.prefix("/menu");
 // 菜单列表查询
 router.get("/list", async (ctx) => {
   const { menuName, menuState } = ctx.request.query;
-  const params = {};
-  if (menuName) params.menuName = menuName;
-  if (menuState) params.menuState = menuState;
-  let rootList = (await Menu.find(params)) || [];
+  const allMenus = await Menu.find();
+  const visibleIds = new Set();
+  allMenus.forEach((menu) => {
+    if (menuName && !String(menu.menuName || '').includes(menuName)) return;
+    if (menuState && menu.menuState !== Number(menuState)) return;
+    visibleIds.add(String(menu._id));
+    // 保留匹配菜单的祖先，避免搜索子菜单时树形列表变空。
+    (menu.parentId || []).filter(Boolean).forEach((id) => visibleIds.add(String(id)));
+  });
+  const rootList = allMenus.filter((menu) => visibleIds.has(String(menu._id)));
   // rootList就是数据库中的menus表
   const permissionList = util.getTreeMenu(rootList, null, []);
 

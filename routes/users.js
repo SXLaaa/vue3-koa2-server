@@ -238,7 +238,7 @@ function getAction(list) {
           actionList.push(action.menuCode);
         });
       }
-      if (item.children && !item.action) {
+      if (item.children) {
         deep(item.children);
       }
     }

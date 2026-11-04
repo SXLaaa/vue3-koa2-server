@@ -64,38 +64,50 @@ module.exports = {
   // 递归拼接树形列表
   getTreeMenu(rootList) {
     const idToNodeMap = new Map();
-    const topMenuNodes = [];
+    const childIdsByParent = new Map();
+    const topMenuIds = [];
 
-    // 初始化映射表并寻找顶级菜单
+    // parentId 保存完整祖先链，最后一个非空 ID 才是直接父级。
     rootList.forEach(item => {
-      const unwrappedItem = item._doc || item; // 解包数据
-      idToNodeMap.set(unwrappedItem._id, { ...unwrappedItem, children: [], action: [] });
+      const unwrappedItem = item._doc || item;
+      const id = String(unwrappedItem._id);
+      if (idToNodeMap.has(id)) return;
+      const parentIds = Array.isArray(unwrappedItem.parentId)
+        ? unwrappedItem.parentId
+        : [unwrappedItem.parentId];
+      const parentId = parentIds
+        .filter(value => value != null && String(value).trim() !== "")
+        .map(value => String(value))
+        .pop();
+      idToNodeMap.set(id, { ...unwrappedItem, children: [], action: [] });
 
-      // 判断是否为顶级菜单
-      const isTopLevel = !unwrappedItem.parentId || (Array.isArray(unwrappedItem.parentId) && unwrappedItem.parentId.length === 0);
-      if (isTopLevel && unwrappedItem.menuType === 1) {
-        topMenuNodes.push(idToNodeMap.get(unwrappedItem._id));
+      if (!parentId && unwrappedItem.menuType === 1) {
+        topMenuIds.push(id);
+      } else if (parentId) {
+        if (!childIdsByParent.has(parentId)) childIdsByParent.set(parentId, []);
+        childIdsByParent.get(parentId).push(id);
       }
     });
 
-    // 构建树形结构
-    function buildChildren(list, parentNode) {
-      list.forEach(item => {
-        if (Array.isArray(item.parentId) && item.parentId.includes(parentNode._id)) {
-          const node = idToNodeMap.get(item._id);
-
-          if (node.menuType === 1) {
-            parentNode.children.push(node);
-            buildChildren(list, node);
-          } else if (node.menuType === 2) {
-            parentNode.action.push(node);
-          }
+    // 只从根节点遍历，孤儿和无根环不输出；路径集合避免异常环递归。
+    function buildChildren(parentNode, ancestorIds) {
+      const parentId = String(parentNode._id);
+      const path = new Set(ancestorIds);
+      path.add(parentId);
+      (childIdsByParent.get(parentId) || []).forEach(id => {
+        if (path.has(id)) return;
+        const node = idToNodeMap.get(id);
+        if (node.menuType === 1) {
+          parentNode.children.push(node);
+          buildChildren(node, path);
+        } else if (node.menuType === 2) {
+          parentNode.action.push(node);
         }
       });
     }
 
-    topMenuNodes.forEach(topNode => buildChildren(rootList, topNode));
-
+    const topMenuNodes = topMenuIds.map(id => idToNodeMap.get(id));
+    topMenuNodes.forEach(topNode => buildChildren(topNode, new Set()));
     return topMenuNodes;
   }
   ,
