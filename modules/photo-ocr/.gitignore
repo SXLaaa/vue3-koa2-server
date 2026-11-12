@@ -1,0 +1,3 @@
+# Python识别缓存不进入源码仓库。
+__pycache__/
+*.pyc

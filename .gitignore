@@ -5,3 +5,6 @@ data/db/
 config/ai.local.js
 
 .DS_Store
+
+# OCR离线运行包随部署交付，不提交二进制依赖。
+/runtime/photo-ocr/

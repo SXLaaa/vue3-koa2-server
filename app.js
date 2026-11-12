@@ -1,5 +1,5 @@
 /*
- * @Description:
+ * @Description: Koa服务入口；图片OCR以独立鉴权路由接入，不更改原业务处理。
  * @Version: 2.0
  * @Autor: shiXl
  * @Date: 2021-08-21 23:13:44
@@ -23,6 +23,7 @@ const roles = require("./routes/roles"); // 角色路由
 const depts = require("./routes/depts"); // 部门路由
 const leave = require("./routes/leave"); // 休假路由
 const captcha = require("./routes/captcha"); // 验证码路由
+const photoOcr = require("./routes/photo-ocr"); // 独立照片识别模块
 const { createWebSocketServer } = require("./routes/websocket"); // deepSeek
 
 // error handler
@@ -79,6 +80,7 @@ router.use(roles.routes(), roles.allowedMethods());
 router.use(depts.routes(), depts.allowedMethods());
 router.use(leave.routes(), leave.allowedMethods());
 router.use(captcha.routes(), captcha.allowedMethods());
+router.use(photoOcr.routes(), photoOcr.allowedMethods());
 app.use(router.routes(), router.allowedMethods());
 
 // error-handling
