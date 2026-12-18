@@ -25,6 +25,7 @@ const leave = require("./routes/leave"); // 休假路由
 const captcha = require("./routes/captcha"); // 验证码路由
 const photoOcr = require("./routes/photo-ocr"); // 独立照片识别模块
 const codeLabCases = require("./routes/code-lab-cases"); // 代码练习用例接口
+const mapAgent = require("./modules/map-agent/routes"); // 二维地图问答
 const { createWebSocketServer } = require("./routes/websocket"); // deepSeek
 
 const isCodeLabCaseRequest = (ctx) => /^\/api\/code-lab\/cases(?:\/|$)/i.test(ctx.path);
@@ -94,6 +95,7 @@ router.use(leave.routes(), leave.allowedMethods());
 router.use(captcha.routes(), captcha.allowedMethods());
 router.use(photoOcr.routes(), photoOcr.allowedMethods());
 router.use(codeLabCases.routes(), codeLabCases.allowedMethods());
+router.use(mapAgent.routes(), mapAgent.allowedMethods());
 app.use(router.routes(), router.allowedMethods());
 
 // error-handling
